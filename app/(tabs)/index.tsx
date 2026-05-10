@@ -16,18 +16,23 @@ export default function HomeScreen() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [userId, setUserId] = useState('');
+
+  const [filterUserId, setFilterUserId] = useState('');
 
   const fetchPosts = async () => {
     try {
       setLoading(true);
       setError(null);
 
-      const response = await fetch(
-        'https://jsonplaceholder.typicode.com/posts' //Oryginalny endpoint z zadania nie działał - ERR_CONNECTION_TIMED_OUT
-      );
+      const url = filterUserId
+        ? `https://jsonplaceholder.typicode.com/posts?userId=${filterUserId}`
+        : 'https://jsonplaceholder.typicode.com/posts'; // https://api.jsonplaceholder.dev nie odpowiadał, dlatego został zmaieniony
+
+      const response = await fetch(url);
 
       if (!response.ok) {
         throw new Error(`Błąd HTTP: ${response.status}`);
@@ -51,7 +56,7 @@ export default function HomeScreen() {
 
     try {
       const response = await fetch(
-        'https://jsonplaceholder.typicode.com/posts', //Oryginalny endpoint z zadania nie działał - ERR_CONNECTION_TIMED_OUT
+        'https://jsonplaceholder.typicode.com/posts', 
         {
           method: 'POST',
           headers: {
@@ -123,72 +128,117 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, padding: 16 }}>
-      <Text
-        style={{
-          fontSize: 24,
-          fontWeight: 'bold',
-          marginBottom: 16,
-        }}
-      >
-        Lista postów
-      </Text>
-      <View
-        style={{
-          marginBottom: 20,
-          padding: 12,
-          borderWidth: 1,
-          borderColor: '#ccc',
-          borderRadius: 8,
-        }}
-      >
-        <TextInput
-          placeholder="Tytuł"
-          value={title}
-          onChangeText={setTitle}
-          style={{
-            borderWidth: 1,
-            borderColor: '#ccc',
-            marginBottom: 10,
-            padding: 10,
-            borderRadius: 6,
-          }}
-        />
-
-        <TextInput
-          placeholder="Treść"
-          value={body}
-          onChangeText={setBody}
-          multiline
-          style={{
-            borderWidth: 1,
-            borderColor: '#ccc',
-            marginBottom: 10,
-            padding: 10,
-            borderRadius: 6,
-            minHeight: 80,
-          }}
-        />
-
-        <TextInput
-          placeholder="User ID"
-          value={userId}
-          onChangeText={setUserId}
-          keyboardType="numeric"
-          style={{
-            borderWidth: 1,
-            borderColor: '#ccc',
-            marginBottom: 10,
-            padding: 10,
-            borderRadius: 6,
-          }}
-        />
-
-        <Button
-          title="Wyślij post"
-          onPress={createPost}
-        />
-      </View>
       <FlatList
+        ListHeaderComponent={
+          <>
+            <Text
+              style={{
+                fontSize: 24,
+                fontWeight: 'bold',
+                marginBottom: 16,
+              }}
+            >
+              Lista postów
+            </Text>
+
+            <View
+              style={{
+                marginBottom: 16,
+                padding: 12,
+                borderWidth: 1,
+                borderColor: '#ccc',
+                borderRadius: 8,
+              }}
+            >
+              <Text
+                style={{
+                  fontWeight: 'bold',
+                  marginBottom: 10,
+                  fontSize: 16,
+                }}
+              >
+                Filtruj po userId
+              </Text>
+
+              <TextInput
+                placeholder="filtruj po ID użytkownika"
+                value={filterUserId}
+                onChangeText={setFilterUserId}
+                keyboardType="numeric"
+                style={{
+                  borderWidth: 1,
+                  borderColor: '#ccc',
+                  padding: 10,
+                  borderRadius: 6,
+                }}
+              />
+
+              <View style={{ marginTop: 10 }}>
+                <Button
+                  title="Filtruj"
+                  onPress={fetchPosts}
+                />
+              </View>
+            </View>
+
+            <View
+              style={{
+                marginBottom: 20,
+                padding: 12,
+                borderWidth: 1,
+                borderColor: '#ccc',
+                borderRadius: 8,
+              }}
+            >
+              <TextInput
+                placeholder="Tytuł"
+                value={title}
+                onChangeText={setTitle}
+                style={{
+                  borderWidth: 1,
+                  borderColor: '#ccc',
+                  marginBottom: 10,
+                  padding: 10,
+                  borderRadius: 6,
+                }}
+              />
+
+              <TextInput
+                placeholder="Treść"
+                value={body}
+                onChangeText={setBody}
+                multiline
+                style={{
+                  borderWidth: 1,
+                  borderColor: '#ccc',
+                  marginBottom: 10,
+                  padding: 10,
+                  borderRadius: 6,
+                  minHeight: 80,
+                }}
+              />
+
+              <TextInput
+                placeholder="User ID"
+                value={userId}
+                onChangeText={setUserId}
+                keyboardType="numeric"
+                style={{
+                  borderWidth: 1,
+                  borderColor: '#ccc',
+                  marginBottom: 10,
+                  padding: 10,
+                  borderRadius: 6,
+                }}
+              />
+
+              <Button
+                title="Wyślij post"
+                onPress={createPost}
+              />
+            </View>
+          </>
+        }
         data={posts}
         keyExtractor={(item: any) => String(item.id)}
         renderItem={({ item }: any) => (
